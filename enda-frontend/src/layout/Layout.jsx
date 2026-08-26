@@ -21,6 +21,25 @@ const mapDemandeToRequest = (demande) => ({
   statut: demande.statut || "NON_SAISIE",
 });
 
+const mapEndaTaoToRequest = (demande) => ({
+  ...demande,
+  dateSaisie: demande.dateCreationDemande || "",
+  utilisateur: {
+    nom: demande.nomDeFamille || "",
+    prenom: demande.prenom || "",
+    telephone: demande.numeroTelephone || "",
+    cin: "",
+    region: demande.gouvernorat || "",
+  },
+  montant: demande.montantCreditDemandeDT || "",
+  agence: demande.agenceLaPlusProche || "",
+  canal: "EndaTao",
+  statut: "NON_SAISIE",
+  contacte: false,
+  joignable: null,
+  interesse: null,
+});
+
 const Layout = () => {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,13 +52,19 @@ const Layout = () => {
   const produitFilter = searchParams.get("produit");
 
   const fetchRequests = useCallback(() => {
-    const endpoint = produitFilter
+    const isEndaTao = produitFilter === "EndaTao";
+    const endpoint = isEndaTao
+      ? `${API_BASE}/demandes-enda-tao`
+      : produitFilter
       ? `${API_BASE}/demandes/produit/${encodeURIComponent(produitFilter)}`
       : `${API_BASE}/demandes`;
 
     return apiFetch(endpoint)
-      .then((res) => res.json())
-      .then((data) => setRequests(data.map(mapDemandeToRequest)))
+      .then((res) => {
+        if (!res.ok) throw new Error(`Echec du chargement (${res.status})`);
+        return res.json();
+      })
+      .then((data) => setRequests(data.map(isEndaTao ? mapEndaTaoToRequest : mapDemandeToRequest)))
       .catch((err) => console.error(err));
   }, [produitFilter]);
 
@@ -104,6 +129,7 @@ const Layout = () => {
             <Outlet
               context={{
                 requests,
+                readOnly: produitFilter === "EndaTao",
                 refreshing,
                 onRequestUpdated: handleRequestUpdated,
                 onRequestDeleted: handleRequestDeleted,

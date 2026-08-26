@@ -10,7 +10,7 @@ import "./page-layout.css";
 const PAGE_SIZE = 50;
 
 const DemandesPage = () => {
-  const { requests, onRequestUpdated, onRequestDeleted, onAddDemande } = useOutletContext();
+  const { requests, onRequestUpdated, onRequestDeleted, onAddDemande, readOnly } = useOutletContext();
   const { user } = useAuth();
 
   const [filters, setFilters] = useState(initialFilters);
@@ -74,6 +74,7 @@ const DemandesPage = () => {
         onRequestUpdated={onRequestUpdated}
         onRequestDeleted={onRequestDeleted}
         onViewStateChange={setIsDetailView}
+        readOnly={readOnly}
       />
 
       {!isDetailView && (

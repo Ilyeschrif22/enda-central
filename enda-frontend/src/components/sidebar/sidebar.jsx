@@ -156,6 +156,10 @@ const Sidebar = () => {
     }, [username]);
 
     const handleProduitClick = (produit) => {
+        if (produit === "EndaTao") {
+            navigate("/demandes?produit=EndaTao");
+            return;
+        }
         navigate(`/?produit=${encodeURIComponent(produit)}`);
     };
 
@@ -191,7 +195,7 @@ const Sidebar = () => {
                                             <button
                                                 type="button"
                                                 id={item.key}
-                                                className={isDashboardPath && currentProduit === item.produit ? "active" : ""}
+                                                className={currentProduit === item.produit ? "active" : ""}
                                                 onClick={() => handleProduitClick(item.produit)}
                                             >
                                                 {item.icon}

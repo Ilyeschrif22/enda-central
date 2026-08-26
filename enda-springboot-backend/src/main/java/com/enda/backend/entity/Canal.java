@@ -7,4 +7,5 @@ public enum Canal {
     TELEPHONE,
     AGENCE,
     CALL_CENTER,
+    MOBILE
 }

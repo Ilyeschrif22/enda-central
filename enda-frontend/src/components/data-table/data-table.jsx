@@ -160,7 +160,7 @@ const buildAuditQuery = (user) => {
     return params.toString();
 };
 
-const DataTable = ({ data = [], onLeadUpdated, onLeadDeleted, onRequestUpdated, onRequestDeleted, onViewStateChange }) => {
+const DataTable = ({ data = [], onLeadUpdated, onLeadDeleted, onRequestUpdated, onRequestDeleted, onViewStateChange, readOnly = false }) => {
 
     const { user } = useAuth();
 
@@ -169,7 +169,7 @@ const DataTable = ({ data = [], onLeadUpdated, onLeadDeleted, onRequestUpdated, 
     const isAssistantAgent = roles.includes("Assistant Agent");
     const isDirecteurRegional = roles.includes("Directeur Régional");
     const isDirecteur = isDirecteurRegional || roles.includes("Directeur Agence");
-    const canUpdateStatus = !isDirecteur;
+    const canUpdateStatus = !readOnly && !isDirecteur;
 
     const auditQuery = buildAuditQuery(user);
     const updateHandler = onRequestUpdated || onLeadUpdated;
@@ -200,7 +200,7 @@ const DataTable = ({ data = [], onLeadUpdated, onLeadDeleted, onRequestUpdated, 
     const [dragOverRowId, setDragOverRowId] = useState(null);
 
     useEffect(() => {
-        if (!isDirecteurRegional) {
+        if (readOnly || !isDirecteurRegional) {
             setRegionData(null);
             return;
         }
@@ -217,7 +217,7 @@ const DataTable = ({ data = [], onLeadUpdated, onLeadDeleted, onRequestUpdated, 
                 setRegionData([]);
             })
             .finally(() => setRegionLoading(false));
-    }, [isDirecteurRegional, user]);
+    }, [isDirecteurRegional, readOnly, user]);
 
     useEffect(() => {
         setSelectedIds((prev) => {
@@ -761,7 +761,7 @@ const DataTable = ({ data = [], onLeadUpdated, onLeadDeleted, onRequestUpdated, 
                                             <span className="canal-badge">{lead.canal}</span>
                                         </li>
                                         <li className="row-actions">
-                                            {(isCommercialAgent || isDirecteur) ? (
+                                            {(isCommercialAgent || isDirecteur || readOnly) ? (
                                                 <button
                                                     type="button"
                                                     id="row-actions-trigger"
