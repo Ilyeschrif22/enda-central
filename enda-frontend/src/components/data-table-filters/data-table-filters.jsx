@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import './data-table-filters.css';
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const ACTIVITES = ["Agriculture et Elevage", "Artisanat", "Commerce", "Production", "Autres"];
 const CANAUX = ["FACEBOOK", "WHATSAPP", "WEB", "CALL_CENTER", "AGENCE"];
@@ -197,7 +198,7 @@ const DataTableFilters = ({ filters, onFilterChange }) => {
     const fetchSavedFilters = useCallback(() => {
         if (!keycloakId) return;
 
-        fetch(`${API_BASE}/saved-filters?keycloakId=${encodeURIComponent(keycloakId)}`)
+        apiFetch(`${API_BASE}/saved-filters?keycloakId=${encodeURIComponent(keycloakId)}`)
             .then((res) => res.json())
             .then(setSavedFilters)
             .catch((err) => console.error("Erreur chargement filtres enregistrés:", err));
@@ -241,7 +242,7 @@ const DataTableFilters = ({ filters, onFilterChange }) => {
         const name = saveName.trim();
         if (!name || !keycloakId) return;
 
-        fetch(`${API_BASE}/saved-filters`, {
+        apiFetch(`${API_BASE}/saved-filters`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name, keycloakId, filters }),
@@ -282,7 +283,7 @@ const DataTableFilters = ({ filters, onFilterChange }) => {
    const deleteSaved = (id) => {
     if (!keycloakId) return;
 
-    fetch(`${API_BASE}/saved-filters/${id}?keycloakId=${encodeURIComponent(keycloakId)}`, {
+    apiFetch(`${API_BASE}/saved-filters/${id}?keycloakId=${encodeURIComponent(keycloakId)}`, {
         method: "DELETE",
     })
         .then((res) => {

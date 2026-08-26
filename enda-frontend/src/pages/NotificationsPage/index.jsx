@@ -4,6 +4,7 @@ import PageLoader from "../../components/loader/PageLoader";
 import "./notifications-page.css";
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const formatDate = (isoValue) => {
     if (!isoValue) return "";
@@ -28,7 +29,7 @@ const NotificationsPage = () => {
     const load = () => {
         if (!username) return;
         setLoading(true);
-        fetch(`${API_BASE}/notifications?username=${encodeURIComponent(username)}`)
+        apiFetch(`${API_BASE}/notifications?username=${encodeURIComponent(username)}`)
             .then((res) => res.json())
             .then(setNotifications)
             .catch((err) => {
@@ -42,7 +43,7 @@ const NotificationsPage = () => {
 
     const markAsRead = async (id) => {
         try {
-            const res = await fetch(`${API_BASE}/notifications/${id}/read`, { method: "PATCH" });
+            const res = await apiFetch(`${API_BASE}/notifications/${id}/read`, { method: "PATCH" });
             if (!res.ok) throw new Error();
             setNotifications((prev) =>
                 prev.map((n) => (n.id === id ? { ...n, lu: true } : n))
@@ -55,7 +56,7 @@ const NotificationsPage = () => {
     const markAllAsRead = async () => {
         if (!username) return;
         try {
-            const res = await fetch(
+            const res = await apiFetch(
                 `${API_BASE}/notifications/read-all?username=${encodeURIComponent(username)}`,
                 { method: "POST" }
             );

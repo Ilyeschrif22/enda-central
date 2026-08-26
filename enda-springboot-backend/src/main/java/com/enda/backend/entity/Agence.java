@@ -1,6 +1,7 @@
 package com.enda.backend.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -18,15 +19,19 @@ public class Agence {
     @JdbcTypeCode(SqlTypes.CHAR)
     private UUID id;
 
+    @NotBlank
     @Column(nullable = false)
     private String region;
 
+    @NotBlank
     @Column(nullable = false)
     private String gouvernorat;
 
+    @NotBlank
     @Column(nullable = false)
     private String delegation;
 
+    @NotBlank
     @Column(nullable = false)
     private String agence;
 }

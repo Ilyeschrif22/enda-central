@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { useNavigate } from "react-router-dom";
 
 import './sidebar.css';
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const NAV_SECTIONS = [
     {
@@ -30,7 +30,7 @@ const NAV_SECTIONS = [
                     </svg>
                 ),
             },
-            
+
             {
                 key: "agences",
                 label: "Agences",
@@ -41,16 +41,6 @@ const NAV_SECTIONS = [
                     </svg>
                 ),
             },
-             {
-                 key: "users",
-                 label: "Utilisateurs",
-                path: "/users",
-                 icon: (
-                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" />
-                     </svg>
-                 ),
-             },
             {
                 key: "notifications",
                 label: "Notifications",
@@ -86,6 +76,36 @@ const NAV_SECTIONS = [
                     </svg>
                 ),
             },
+            {
+                key: "formulaire-enda",
+                label: "Formulaire Enda",
+                produit: "Enda",
+                icon: (
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 7h10" /><path d="M7 11h10" /><path d="M7 15h5" /><path d="M17 15h.01" />
+                    </svg>
+                ),
+            },
+            {
+                key: "formulaire-taalim",
+                label: "Formulaire Taalim",
+                produit: "Taalim",
+                icon: (
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 7h10" /><path d="M7 11h10" /><path d="M7 15h5" /><path d="M17 15h.01" />
+                    </svg>
+                ),
+            },
+              {
+                key: "formulaire-enda-tao",
+                label: "Formulaire EndaTao",
+                produit: "EndaTao",
+                icon: (
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 7h10" /><path d="M7 11h10" /><path d="M7 15h5" /><path d="M17 15h.01" />
+                    </svg>
+                ),
+            },
         ],
     },
     {
@@ -115,21 +135,29 @@ const NAV_SECTIONS = [
 ];
 
 const Sidebar = () => {
-    const [active, setActive] = useState("dashboard");
     const { user, logout } = useAuth();
     const [unreadCount, setUnreadCount] = useState(0);
+    const location = useLocation();
+    const navigate = useNavigate();
 
     const roles = user?.realm_access?.roles || [];
     const isAdmin = roles.includes("Admin");
     const username = user?.preferred_username;
 
+    const currentProduit = new URLSearchParams(location.search).get("produit");
+    const isDashboardPath = location.pathname === "/";
+
     useEffect(() => {
         if (!username) return;
-        fetch(`${API_BASE}/notifications/unread-count?username=${encodeURIComponent(username)}`)
+        apiFetch(`${API_BASE}/notifications/unread-count?username=${encodeURIComponent(username)}`)
             .then((res) => res.json())
             .then((data) => setUnreadCount(data.count || 0))
             .catch((err) => console.error("Impossible de charger le nombre de notifications", err));
     }, [username]);
+
+    const handleProduitClick = (produit) => {
+        navigate(`/?produit=${encodeURIComponent(produit)}`);
+    };
 
     return (
         <div className="sidebar">
@@ -159,11 +187,23 @@ const Sidebar = () => {
                                                 {item.icon}
                                                 {item.label}
                                             </button>
+                                        ) : item.produit ? (
+                                            <button
+                                                type="button"
+                                                id={item.key}
+                                                className={isDashboardPath && currentProduit === item.produit ? "active" : ""}
+                                                onClick={() => handleProduitClick(item.produit)}
+                                            >
+                                                {item.icon}
+                                                {item.label}
+                                            </button>
                                         ) : (
                                             <NavLink
                                                 id={item.key}
                                                 to={item.path}
-                                                className={({ isActive }) => (isActive ? "active" : "")}
+                                                className={({ isActive }) =>
+                                                    isActive && !(item.key === "dashboard" && currentProduit) ? "active" : ""
+                                                }
                                                 end={item.path === "/"}
                                             >
                                                 {item.icon}

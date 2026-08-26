@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const BellIcon = () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -58,7 +59,7 @@ const displayRoles = roles.filter(
 
     useEffect(() => {
         if (!username) return;
-        fetch(`${API_BASE}/notifications?username=${encodeURIComponent(user?.sub)}`)
+        apiFetch(`${API_BASE}/notifications?username=${encodeURIComponent(user?.sub)}`)
             .then((res) => res.json())
             .then((data) => setNotifications(data.slice(0, 5)))
             .catch((err) => console.error("Impossible de charger les notifications", err));
@@ -69,7 +70,7 @@ const displayRoles = roles.filter(
     const markAllAsRead = async () => {
         if (!username) return;
         try {
-            const res = await fetch(
+            const res = await apiFetch(
                 `${API_BASE}/notifications/read-all?username=${encodeURIComponent(username)}`,
                 { method: "POST" }
             );
@@ -82,7 +83,7 @@ const displayRoles = roles.filter(
 
     const markAsRead = async (id) => {
         try {
-            const res = await fetch(`${API_BASE}/notifications/${id}/read`, {
+            const res = await apiFetch(`${API_BASE}/notifications/${id}/read`, {
                 method: "PATCH",
             });
             if (!res.ok) throw new Error(`Echec (${res.status})`);

@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import './lead-profile-view.css';
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const booleanLabel = (value) => {
     if (value === true) return "Oui";
@@ -173,7 +174,7 @@ const CommentsSection = ({ demandeId, currentUser }) => {
     const chargerCommentaires = useCallback(() => {
         if (!demandeId) return;
         setLoading(true);
-        fetch(`${API_BASE}/demandes/${demandeId}/commentaires`)
+        apiFetch(`${API_BASE}/demandes/${demandeId}/commentaires`)
             .then((res) => {
                 if (!res.ok) throw new Error(`Echec (${res.status})`);
                 return res.json();
@@ -203,7 +204,7 @@ const CommentsSection = ({ demandeId, currentUser }) => {
             "Utilisateur";
 
         try {
-            const res = await fetch(`${API_BASE}/demandes/${demandeId}/commentaires`, {
+            const res = await apiFetch(`${API_BASE}/demandes/${demandeId}/commentaires`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ texte, auteurUsername, auteurNom }),
@@ -301,7 +302,7 @@ const AuditTimelineModal = ({ open, demandeId, onClose }) => {
         setLoading(true);
         setError(null);
 
-        fetch(`${API_BASE}/demandes/${demandeId}/audit`)
+        apiFetch(`${API_BASE}/demandes/${demandeId}/audit`)
             .then((res) => {
                 if (!res.ok) throw new Error(`Echec (${res.status})`);
                 return res.json();
@@ -378,7 +379,7 @@ const LeadProfileView = ({ lead, allLeads = [], onBack, onEdit, onSelectDemande 
         if (isNonEligible && alertedLeadId.current !== lead.id) {
             alertedLeadId.current = lead.id;
 
-            fetch(`${API_BASE}/demandes/${lead.id}/verifier-eligibilite`, {
+            apiFetch(`${API_BASE}/demandes/${lead.id}/verifier-eligibilite`, {
                 method: "POST",
             }).catch((err) => {
                 console.error("Echec de l'alerte éligibilité:", err);

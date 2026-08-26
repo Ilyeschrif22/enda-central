@@ -9,7 +9,7 @@ RUN npm install --no-audit --no-fund
 COPY . .
 
 ARG VITE_KEYCLOAK_URL=http://localhost:8180
-ARG VITE_KEYCLOAK_REALM=microservices-gateway
+ARG VITE_KEYCLOAK_REALM=enda-centrale-realm
 ARG VITE_KEYCLOAK_CLIENT=react-client
 ARG VITE_API_BASE=http://127.0.0.1:8089
 ENV VITE_KEYCLOAK_URL=$VITE_KEYCLOAK_URL \

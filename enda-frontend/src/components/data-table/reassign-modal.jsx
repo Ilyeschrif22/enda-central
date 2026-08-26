@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import "./reassign-modal.css";
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const CloseIcon = () => (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -22,7 +23,7 @@ const ReassignModal = ({ lead, onClose, onConfirm }) => {
     const [saveError, setSaveError] = useState(null);
 
     useEffect(() => {
-        fetch(`${API_BASE}/agences`)
+        apiFetch(`${API_BASE}/agences`)
             .then((res) => res.json())
             .then((list) => {
                 const grouped = {};

@@ -7,6 +7,7 @@ import PageLoader from "../components/loader/PageLoader";
 import "../App.css";
 
 import { API_BASE } from "../config";
+import { apiFetch } from "../api/apiClient";
 
 const mapDemandeToRequest = (demande) => ({
   ...demande,
@@ -27,7 +28,7 @@ const Layout = () => {
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const fetchRequests = useCallback(() => {
-    return fetch(`${API_BASE}/demandes`)
+    return apiFetch(`${API_BASE}/demandes`)
       .then((res) => res.json())
       .then((data) => {setRequests(data.map(mapDemandeToRequest)); 
       })

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "../add-demande/add-demande-modal.css";
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const GENRE_OPTIONS = ["Homme", "Femme"];
 const SITUATION_FAMILIALE_OPTIONS = ["Célibataire", "Marié", "Divorcé", "Veuf"];
@@ -50,7 +51,7 @@ const EditUserModal = ({ user, onClose, onSaved }) => {
         setSubmitting(true);
         setSubmitError(null);
         try {
-            const res = await fetch(`${API_BASE}/utilisateurs/${user.id}`, {
+            const res = await apiFetch(`${API_BASE}/utilisateurs/${user.id}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(form),

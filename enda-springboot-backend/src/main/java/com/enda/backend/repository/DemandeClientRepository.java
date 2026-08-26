@@ -19,4 +19,6 @@ public interface DemandeClientRepository extends JpaRepository<DemandeClient, UU
     List<DemandeClient> findByUtilisateur_Region(String region);
 
     boolean existsByUtilisateur_CinAndDateSaisie(String cin, LocalDate dateSaisie);
+
+    List<DemandeClient> findByProduit(String produit);
 }

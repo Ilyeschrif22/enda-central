@@ -120,13 +120,14 @@ public class DemandeClientService {
         demande.setActivite((String) fields.get("secteurActivite"));
         demande.setActivite((String) fields.get("activite"));
         demande.setSecteurActivite((String) fields.get("secteurActivite"));
+        demande.setProduit((String) fields.get("produit"));
         demande.setAdresseProjet((String) fields.get("adresse"));
         demande.setBesoin((String) fields.get("utilisationPret"));
         demande.setDureePret((String) fields.get("dureePret"));
         demande.setTypeClient(demandesExistantes > 0 ? "ancien client" : "nouveau client");
         demande.setStatut(StatutDemande.NON_SAISIE);
         demande.setAgence((String) fields.get("agence"));
-        demande.setCanal(Canal.CALL_CENTER);
+        demande.setCanal(resolveCanal(fields.get("canal")));
 
         String regionFromAgence = getRegionByAgence(demande.getAgence());
         if (regionFromAgence != null) {
@@ -507,6 +508,7 @@ public class DemandeClientService {
         return switch (key) {
             case "activite" -> "Activité";
             case "secteurActivite" -> "Secteur d'activité";
+            case "produit" -> "Produit";
             case "adresseProjet" -> "Adresse projet";
             case "besoin" -> "Utilisation du prêt";
             case "dureePret" -> "Durée du prêt";
@@ -643,8 +645,24 @@ public class DemandeClientService {
         return normalized.isBlank() ? null : normalized;
     }
 
+    private Canal resolveCanal(Object canalValue) {
+        if (!(canalValue instanceof String canal) || canal.isBlank()) {
+            return Canal.CALL_CENTER;
+        }
+
+        try {
+            return Canal.valueOf(canal);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Canal invalide: " + canal);
+        }
+    }
+
     public List<DemandeClient> findByRegion(String region) {
         return demandeClientRepository.findByUtilisateur_Region(region);
+    }
+
+    public List<DemandeClient> findByProduit(String produit) {
+        return demandeClientRepository.findByProduit(produit);
     }
 
     public void deleteDemande(UUID id) {
@@ -662,6 +680,5 @@ public class DemandeClientService {
 
         demandeClientRepository.delete(demande);
     }
-
 
 }

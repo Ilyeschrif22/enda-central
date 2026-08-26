@@ -69,7 +69,7 @@
     align-items: center;
     gap: 12px;
     padding: 8px 16px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 500;
     color: #fff;
     text-decoration: none;
@@ -100,12 +100,49 @@
     align-items: center;
     gap: 12px;
     padding: 8px 16px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 500;
     color: #fff;
     text-decoration: none;
     cursor: pointer;
     background-color: #0000;
     border:none;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.sidebar-list li a.active,
+.sidebar-list li button.active {
+    background-color: #fff;
+    color: #de0065;
+}
+ 
+.sidebar-list li a.active svg,
+.sidebar-list li button.active svg {
+    color: #de0065;
+}
+ 
+.sidebar-list li:has(a.active),
+.sidebar-list li:has(button.active) {
+    transform: translateX(8px);
+}
+
+.sidebar-list li a,
+.sidebar-list li button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+    background-color: #0000;
+    border: none;
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
     transition: background-color 0.3s ease, transform 0.3s ease;
 }

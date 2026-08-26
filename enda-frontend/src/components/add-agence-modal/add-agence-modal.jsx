@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
-import geoAgences from "../../../geo-agences.json";
 import './add-agence-modal.css';
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const initialForm = {
+    region: "",
     gouvernorat: "",
     delegation: "",
     agence: "",
 };
 
-const GOUVERNORATS = Object.keys(geoAgences).sort();
+const REGIONS = ["GT1", "GT2"];
 
 const Field = ({ label, error, children }) => (
     <div className="add-agence-field">
@@ -27,14 +28,41 @@ const AddAgenceModal = ({ open, onClose, onCreated, onUpdated, agence = null }) 
     const [submitError, setSubmitError] = useState(null);
     const isEditing = Boolean(agence);
 
+    const [geoAgences, setGeoAgences] = useState({});
+
+    const GOUVERNORATS = Object.keys(geoAgences).sort();
+
+    useEffect(() => {
+        let active = true;
+        fetch(`/geo-agences.json`)
+            .then((res) => res.json())
+            .then((data) => {
+                if (active) setGeoAgences(data || {});
+            })
+            .catch((err) => {
+                if (active) setGeoAgences({});
+                console.error("Impossible de charger geo-agences", err);
+            });
+        return () => {
+            active = false;
+        };
+    }, []);
+
     const delegations = useMemo(
         () => Object.keys(geoAgences[form.gouvernorat] || {}).sort(),
-        [form.gouvernorat]
+        [form.gouvernorat, geoAgences]
     );
 
     useEffect(() => {
         if (!open) return;
-        setForm(agence ? { gouvernorat: agence.gouvernorat, delegation: agence.delegation, agence: agence.agence } : initialForm);
+        setForm(agence
+            ? {
+                region: agence.region || "",
+                gouvernorat: agence.gouvernorat,
+                delegation: agence.delegation,
+                agence: agence.agence,
+            }
+            : initialForm);
         setErrors({});
         setSubmitError(null);
     }, [open, agence]);
@@ -65,7 +93,7 @@ const AddAgenceModal = ({ open, onClose, onCreated, onUpdated, agence = null }) 
         setSubmitting(true);
         setSubmitError(null);
         try {
-            const res = await fetch(isEditing ? `${API_BASE}/agences/${agence.id}` : `${API_BASE}/agences`, {
+            const res = await apiFetch(isEditing ? `${API_BASE}/agences/${agence.id}` : `${API_BASE}/agences`, {
                 method: isEditing ? "PUT" : "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(form),
@@ -98,6 +126,14 @@ const AddAgenceModal = ({ open, onClose, onCreated, onUpdated, agence = null }) 
                 <form className="add-agence-body" onSubmit={handleSubmit}>
                     {submitError && <div className="add-agence-error">{submitError}</div>}
 
+                    <Field label="Région" error={errors.region}>
+                        <select value={form.region} onChange={(e) => setField("region", e.target.value)}>
+                            <option value="">Sélectionner une région</option>
+                            {REGIONS.map((region) => (
+                                <option key={region} value={region}>{region}</option>
+                            ))}
+                        </select>
+                    </Field>
                     <Field label="Gouvernorat" error={errors.gouvernorat}>
                         <select value={form.gouvernorat} onChange={(e) => setField("gouvernorat", e.target.value)}>
                             <option value="">Sélectionner un gouvernorat</option>

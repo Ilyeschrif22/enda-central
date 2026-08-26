@@ -7,12 +7,26 @@ const keycloak = new Keycloak({
 });
 
 let userProfile = null;
+let initPromise = null;
 
-export async function initKeycloak() {
+/**
+ * Initializes the Keycloak adapter exactly once and returns a shared promise.
+ *
+ * Every caller (the AuthProvider and the api client) awaits the same promise,
+ * so the first request fired by any component can never outrun Keycloak init:
+ * both wait until the token (or the absence of a session) is known.
+ */
+export function initKeycloak() {
   if (keycloak.didInitialize) {
-    return keycloak.authenticated;
+    return Promise.resolve(Boolean(keycloak.authenticated));
   }
+  if (!initPromise) {
+    initPromise = doInitKeycloak();
+  }
+  return initPromise;
+}
 
+async function doInitKeycloak() {
   const isPublicForm =
     window.location.pathname === "/form" ||
     /^\/forms(?:\/[^/]+)?$/.test(window.location.pathname);

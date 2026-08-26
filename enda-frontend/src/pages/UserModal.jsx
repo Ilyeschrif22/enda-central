@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { API_BASE } from "../config";
+import { apiFetch } from "../api/apiClient";
 
 const initialForm = {
     username: "",
@@ -24,12 +25,12 @@ const UserModal = ({ open, onClose, user = null, onSaved }) => {
     const [resettingPassword, setResettingPassword] = useState(false);
 
     useEffect(() => {
-        fetch(`${API_BASE}/admin/users/roles`)
+        apiFetch(`${API_BASE}/admin/users/roles`)
             .then((res) => res.json())
             .then(setAvailableRoles)
             .catch((err) => console.error("Impossible de charger les rôles", err));
 
-        fetch(`${API_BASE}/agences`)
+        apiFetch(`${API_BASE}/agences`)
             .then((res) => res.json())
             .then((list) => {
                 const uniqueAgences = [...new Set(list.map((a) => a.agence))].sort();
@@ -78,7 +79,7 @@ const UserModal = ({ open, onClose, user = null, onSaved }) => {
 
         try {
             if (isEditing) {
-                const res = await fetch(`${API_BASE}/admin/users/${user.id}`, {
+                const res = await apiFetch(`${API_BASE}/admin/users/${user.id}`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -90,14 +91,14 @@ const UserModal = ({ open, onClose, user = null, onSaved }) => {
                 });
                 if (!res.ok) throw new Error();
 
-                const rolesRes = await fetch(`${API_BASE}/admin/users/${user.id}/roles`, {
+                const rolesRes = await apiFetch(`${API_BASE}/admin/users/${user.id}/roles`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ roles: form.roles }),
                 });
                 if (!rolesRes.ok) throw new Error();
             } else {
-                const res = await fetch(`${API_BASE}/admin/users`, {
+                const res = await apiFetch(`${API_BASE}/admin/users`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(form),
@@ -123,7 +124,7 @@ const UserModal = ({ open, onClose, user = null, onSaved }) => {
         if (!newPassword) return;
         setResettingPassword(true);
         try {
-            const res = await fetch(`${API_BASE}/admin/users/${user.id}/reset-password`, {
+            const res = await apiFetch(`${API_BASE}/admin/users/${user.id}/reset-password`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ password: newPassword, temporary: true }),

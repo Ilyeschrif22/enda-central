@@ -1,10 +1,10 @@
 import { useEffect, useState, useMemo, useRef } from "react";
-import secteurActiviteMap from '../../../secteur-activite.json';
 import { useAuth } from "../../context/AuthContext";
 
 import './add-demande-modal.css';
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const TYPE_DEMANDE_OPTIONS = [
     { value: "PREMIER_PRET", label: "Demande 1er prêt" },
@@ -15,8 +15,6 @@ const TYPE_DEMANDE_OPTIONS = [
 const GENRE_OPTIONS = ["Homme", "Femme"];
 
 const SITUATION_FAMILIALE_OPTIONS = ["Célibataire", "Marié", "Divorcé", "Veuf"];
-
-const SECTEURS = Object.keys(secteurActiviteMap).sort();
 
 const MONTANT_OPTIONS = [
     { value: "100-1000", label: "100 - 1 000 DT" },
@@ -198,11 +196,12 @@ const AddDemandeModal = ({ open, onClose, onCreated, lead = null, onUpdated }) =
     const [lockedBy, setLockedBy] = useState(null);
     const [checkingLock, setCheckingLock] = useState(false);
     const [cinAlert, setCinAlert] = useState(null);
+    const [secteurActiviteMap, setSecteurActiviteMap] = useState({});
     const isEditing = Boolean(lead);
     const cinCheckTimeout = useRef(null);
 
     useEffect(() => {
-        fetch(`${API_BASE}/agences`)
+        apiFetch(`${API_BASE}/agences`)
             .then((res) => res.json())
             .then((list) => {
                 const grouped = {};
@@ -215,6 +214,27 @@ const AddDemandeModal = ({ open, onClose, onCreated, lead = null, onUpdated }) =
             .catch((err) => console.error("Impossible de charger les agences", err))
             .finally(() => setAgencesLoaded(true));
     }, []);
+
+    useEffect(() => {
+        let active = true;
+        fetch(`/secteur-activite.json`)
+            .then((res) => res.json())
+            .then((data) => {
+                if (active) setSecteurActiviteMap(data || {});
+            })
+            .catch((err) => {
+                if (active) setSecteurActiviteMap({});
+                console.error("Impossible de charger secteur-activite", err);
+            });
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    const SECTEURS = useMemo(
+        () => Object.keys(secteurActiviteMap).sort(),
+        [secteurActiviteMap]
+    );
 
     const gouvernorats = useMemo(() => Object.keys(agencesMap).sort(), [agencesMap]);
 
@@ -229,7 +249,7 @@ const AddDemandeModal = ({ open, onClose, onCreated, lead = null, onUpdated }) =
             return [form.activite, ...list];
         }
         return list;
-    }, [form.secteurActivite, form.activite]);
+    }, [form.secteurActivite, form.activite, secteurActiviteMap]);
 
     useEffect(() => {
         if (!open) return;
@@ -243,7 +263,7 @@ const AddDemandeModal = ({ open, onClose, onCreated, lead = null, onUpdated }) =
 
         if (lead) {
             setCheckingLock(true);
-            fetch(`${API_BASE}/demandes/${lead.id}/lock`, {
+            apiFetch(`${API_BASE}/demandes/${lead.id}/lock`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username: currentUsername }),
@@ -272,7 +292,7 @@ const AddDemandeModal = ({ open, onClose, onCreated, lead = null, onUpdated }) =
 
     const releaseLock = () => {
         if (lead && !lockedBy) {
-            fetch(
+            apiFetch(
                 `${API_BASE}/demandes/${lead.id}/lock?username=${encodeURIComponent(currentUsername)}`,
                 { method: "DELETE" }
             ).catch((err) => console.error("Impossible de libérer le verrou", err));
@@ -334,7 +354,7 @@ const AddDemandeModal = ({ open, onClose, onCreated, lead = null, onUpdated }) =
         }
         setCinStatus("checking");
         try {
-            const res = await fetch(`${API_BASE}/utilisateurs/check-cin/${cin}`);
+            const res = await apiFetch(`${API_BASE}/utilisateurs/check-cin/${cin}`);
             if (!res.ok) throw new Error();
             const data = await res.json();
             setCinStatus(data.exists ? "existant" : "nouveau");

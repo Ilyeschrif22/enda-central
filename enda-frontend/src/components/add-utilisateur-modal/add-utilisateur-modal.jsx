@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import './add-utilisateur-modal.css';
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const initialForm = {
     username: "",
@@ -33,7 +34,7 @@ const AddUtilisateurModal = ({ open, onClose, onCreated, onUpdated, utilisateur 
     const isEditing = Boolean(utilisateur);
 
     useEffect(() => {
-        fetch(`${API_BASE}/admin/users/roles`)
+        apiFetch(`${API_BASE}/admin/users/roles`)
             .then((res) => {
                 if (!res.ok) throw new Error(`Echec (${res.status})`);
                 return res.json();
@@ -44,7 +45,7 @@ const AddUtilisateurModal = ({ open, onClose, onCreated, onUpdated, utilisateur 
                 setAvailableRoles([]);
             });
 
-        fetch(`${API_BASE}/agences`)
+        apiFetch(`${API_BASE}/agences`)
             .then((res) => {
                 if (!res.ok) throw new Error(`Echec (${res.status})`);
                 return res.json();
@@ -105,7 +106,7 @@ const AddUtilisateurModal = ({ open, onClose, onCreated, onUpdated, utilisateur 
         setSubmitError(null);
         try {
             if (isEditing) {
-                const res = await fetch(`${API_BASE}/admin/users/${utilisateur.id}`, {
+                const res = await apiFetch(`${API_BASE}/admin/users/${utilisateur.id}`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -117,7 +118,7 @@ const AddUtilisateurModal = ({ open, onClose, onCreated, onUpdated, utilisateur 
                 });
                 if (!res.ok) throw new Error(`Echec de l'enregistrement (${res.status})`);
 
-                const rolesRes = await fetch(`${API_BASE}/admin/users/${utilisateur.id}/roles`, {
+                const rolesRes = await apiFetch(`${API_BASE}/admin/users/${utilisateur.id}/roles`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ roles: form.roles }),
@@ -126,7 +127,7 @@ const AddUtilisateurModal = ({ open, onClose, onCreated, onUpdated, utilisateur 
 
                 onUpdated?.({ ...utilisateur, ...form });
             } else {
-                const res = await fetch(`${API_BASE}/admin/users`, {
+                const res = await apiFetch(`${API_BASE}/admin/users`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(form),
@@ -156,7 +157,7 @@ const AddUtilisateurModal = ({ open, onClose, onCreated, onUpdated, utilisateur 
         if (!newPassword) return;
         setResettingPassword(true);
         try {
-            const res = await fetch(`${API_BASE}/admin/users/${utilisateur.id}/reset-password`, {
+            const res = await apiFetch(`${API_BASE}/admin/users/${utilisateur.id}/reset-password`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ password: newPassword, temporary: true }),

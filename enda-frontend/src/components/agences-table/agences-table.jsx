@@ -4,6 +4,7 @@ import '../data-table/data-table.css';
 import '../data-table-filters/data-table-filters.css';
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const AgencesTable = ({ data = [], loading, onEdit, onDeleted }) => {
     const [deletingId, setDeletingId] = useState(null);
@@ -21,7 +22,7 @@ const AgencesTable = ({ data = [], loading, onEdit, onDeleted }) => {
         setDeletingId(agence.id);
 
         try {
-            const res = await fetch(`${API_BASE}/agences/${agence.id}`, {
+            const res = await apiFetch(`${API_BASE}/agences/${agence.id}`, {
                 method: "DELETE",
             });
 

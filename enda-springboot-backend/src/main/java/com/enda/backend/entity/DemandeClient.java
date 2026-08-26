@@ -32,6 +32,7 @@ public class DemandeClient {
     private String agence;
     private String activite;
     private String secteurActivite;
+    private String produit;
     private String besoin;
     private String adresseProjet;
     private String typeClient;
@@ -52,7 +53,6 @@ public class DemandeClient {
 
     @Column(name = "repertorie")
     private Boolean repertorie;
-
 
     @Enumerated(EnumType.STRING)
     private Canal canal;

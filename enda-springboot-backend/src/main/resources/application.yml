@@ -40,3 +40,9 @@ keycloak:
     target-realm: enda-centrale-realm
     client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:test99}
     client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:p9ebgb0BmfmWwesqZEnMKpRLcAsL7JIA}
+  jwt:
+    issuer-uri: ${KEYCLOAK_JWT_ISSUER_URI:http://localhost:8180/realms/enda-centrale-realm}
+
+app:
+  cors:
+    allowed-origin: ${APP_CORS_ALLOWED_ORIGIN:http://localhost:5173}

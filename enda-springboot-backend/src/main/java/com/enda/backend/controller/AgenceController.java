@@ -2,6 +2,7 @@ package com.enda.backend.controller;
 
 import com.enda.backend.entity.Agence;
 import com.enda.backend.service.AgenceService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,12 +32,12 @@ public class AgenceController {
     }
 
     @PostMapping
-    public Agence create(@RequestBody Agence agence) {
+    public Agence create(@Valid @RequestBody Agence agence) {
         return agenceService.create(agence);
     }
 
     @PutMapping("/{id}")
-    public Agence update(@PathVariable UUID id, @RequestBody Agence agence) {
+    public Agence update(@PathVariable UUID id, @Valid @RequestBody Agence agence) {
         return agenceService.update(id, agence);
     }
 

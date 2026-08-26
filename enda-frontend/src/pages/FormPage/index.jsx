@@ -2,15 +2,12 @@ import { useState, useMemo, useEffect } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { createDemande } from "../../api/demandes";
 import { API_BASE } from "../../config";
-import geoAgences from "../../../geo-agences.json";
-import secteurActiviteMap from "../../../secteur-activite.json";
+import { apiFetch } from "../../api/apiClient";
 import "./form-page.css";
 
 const GENRES = ["Homme", "Femme"];
 
 const SITUATIONS = ["Célibataire", "Marié", "Divorcé", "Veuf"];
-
-const SECTEURS = Object.keys(secteurActiviteMap).sort();
 
 const MONTANTS = ["100-1000", "2000-5000", "5001-10000", "10001-40000"];
 
@@ -48,6 +45,8 @@ function FormPage() {
   });
 
   const [agencesMap, setAgencesMap] = useState({});
+  const [geoAgences, setGeoAgences] = useState({});
+  const [secteurActiviteMap, setSecteurActiviteMap] = useState({});
   const [cinAlert, setCinAlert] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState({});
@@ -56,7 +55,7 @@ function FormPage() {
   const source = searchParams.get("source") || "";
 
   useEffect(() => {
-    fetch(`${API_BASE}/agences`)
+    apiFetch(`${API_BASE}/agences`)
       .then((res) => (res.ok ? res.json() : []))
       .then((list) => {
         if (!Array.isArray(list)) return;
@@ -70,11 +69,48 @@ function FormPage() {
       .catch((err) => console.error("Impossible de charger les agences", err));
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    fetch(`/geo-agences.json`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (active) setGeoAgences(data || {});
+      })
+      .catch((err) => {
+        if (active) setGeoAgences({});
+        console.error("Impossible de charger geo-agences", err);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/secteur-activite.json`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (active) setSecteurActiviteMap(data || {});
+      })
+      .catch((err) => {
+        if (active) setSecteurActiviteMap({});
+        console.error("Impossible de charger secteur-activite", err);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const SECTEURS = useMemo(
+    () => Object.keys(secteurActiviteMap).sort(),
+    [secteurActiviteMap]
+  );
+
   const gouvernorats = useMemo(() => {
     const useApi = Object.keys(agencesMap).length > 0;
     const keys = useApi ? Object.keys(agencesMap) : Object.keys(geoAgences);
     return keys.sort();
-  }, [agencesMap]);
+  }, [agencesMap, geoAgences]);
 
   const delegations = useMemo(() => {
     const useApi = Object.keys(agencesMap).length > 0;
@@ -82,7 +118,7 @@ function FormPage() {
       ? agencesMap[formData.gouvernorat] || {}
       : geoAgences[formData.gouvernorat] || {};
     return Object.keys(source).sort();
-  }, [agencesMap, formData.gouvernorat]);
+  }, [agencesMap, formData.gouvernorat, geoAgences]);
 
   const getAgencePour = (gouvernorat, delegation) => {
     if (!gouvernorat || !delegation) return "";
@@ -99,7 +135,7 @@ function FormPage() {
       return;
     }
     try {
-      const res = await fetch(`${API_BASE}/utilisateurs/check-cin/${cin}`);
+      const res = await apiFetch(`${API_BASE}/utilisateurs/check-cin/${cin}`);
       if (!res.ok) throw new Error();
       const data = await res.json();
       setCinAlert({ cin, exists: Boolean(data.exists) });
@@ -185,6 +221,7 @@ function FormPage() {
         : null;
 
     return {
+      canal: "WEB",
       source,
       externalId: id,
       typeDemande: "",

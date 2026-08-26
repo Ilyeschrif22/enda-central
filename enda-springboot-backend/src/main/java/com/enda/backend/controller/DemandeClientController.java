@@ -130,6 +130,11 @@ public class DemandeClientController {
         return demandeClientService.findByRegion(region);
     }
 
+    @GetMapping("/produit/{produit}")
+    public List<DemandeClient> getDemandesParProduit(@PathVariable String produit) {
+        return demandeClientService.findByProduit(produit);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteDemande(
             @PathVariable UUID id) {

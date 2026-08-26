@@ -18,6 +18,7 @@ import PageLoader from "../../components/loader/PageLoader";
 import "./statistiques-page.css";
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const STATUT_LABELS = {
     NON_SAISIE: "Non saisie",
@@ -122,7 +123,7 @@ const StatistiquesPage = () => {
     const [selectedMonth, setSelectedMonth] = useState("all");
 
     useEffect(() => {
-        fetch(`${API_BASE}/demandes`)
+        apiFetch(`${API_BASE}/demandes`)
             .then((res) => res.json())
             .then(setRequests)
             .catch((err) => {

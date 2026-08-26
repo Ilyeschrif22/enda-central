@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import StatsCard from "../../components/stats-card/stats-card";
 import {
   UsersIcon,
@@ -18,10 +18,13 @@ const PAGE_SIZE = 50;
 const DashboardPage = () => {
   const { requests, onRequestUpdated, onRequestDeleted } = useOutletContext();
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const produitFilter = searchParams.get("produit");
 
   const [filters, setFilters] = useState(initialFilters);
   const [currentPage, setCurrentPage] = useState(1);
-const [isViewingDetails, setIsViewingDetails] = useState(false);
+  const [isViewingDetails, setIsViewingDetails] = useState(false);
 
   // Reset to page 1 only when the actual set of items changes (add/remove),
   // not on every field update (e.g. a status change) which would otherwise
@@ -33,7 +36,7 @@ const [isViewingDetails, setIsViewingDetails] = useState(false);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [requestIdSignature]);
+  }, [requestIdSignature, produitFilter]);
 
   const statsRequests = useMemo(() => {
     const roles = user?.realm_access?.roles || [];
@@ -41,21 +44,28 @@ const [isViewingDetails, setIsViewingDetails] = useState(false);
     const isAdmin = roles.includes("Admin");
     const isDirecteurRegional = roles.includes("Directeur Régional");
 
+    let scoped;
+
     if (isCommercialAgent || isAdmin) {
-      return requests;
-    }
-
-    if (isDirecteurRegional) {
+      scoped = requests;
+    } else if (isDirecteurRegional) {
       const userRegion = user?.region?.[0] || user?.attributes?.region?.[0];
-      if (!userRegion) return [];
-      return requests.filter((request) => request.utilisateur?.region === userRegion);
+      scoped = userRegion
+        ? requests.filter((request) => request.utilisateur?.region === userRegion)
+        : [];
+    } else {
+      const userAgence = user?.agence?.[0];
+      scoped = userAgence
+        ? requests.filter((request) => request.agence === userAgence)
+        : [];
     }
 
-    const userAgence = user?.agence?.[0];
-    if (!userAgence) return [];
+    if (produitFilter) {
+      scoped = scoped.filter((request) => request.produit === produitFilter);
+    }
 
-    return requests.filter((request) => request.agence === userAgence);
-  }, [requests, user]);
+    return scoped;
+  }, [requests, user, produitFilter]);
 
 
   const filteredRequests = useMemo(
@@ -72,6 +82,14 @@ const [isViewingDetails, setIsViewingDetails] = useState(false);
   const handleFilterChange = (next) => {
     setFilters(next);
     setCurrentPage(1);
+  };
+
+  const handleClearProduitFilter = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete("produit");
+      return next;
+    });
   };
 
   const totalPages = Math.max(
@@ -162,9 +180,20 @@ const [isViewingDetails, setIsViewingDetails] = useState(false);
 
   return (
     <>
+      {produitFilter && (
+        <div className="produit-filter-chip">
+          <span>
+            Filtré sur le produit <strong>{produitFilter}</strong>
+          </span>
+          <button type="button" onClick={handleClearProduitFilter}>
+            ×
+          </button>
+        </div>
+      )}
+
       <div className="stats-row">
-        {stats.map((stat) => (
-          <StatsCard key={stat.key} {...stat} trendPositive />
+        {stats.map(({ key, ...stat }) => (
+          <StatsCard key={key} {...stat} trendPositive />
         ))}
       </div>
 

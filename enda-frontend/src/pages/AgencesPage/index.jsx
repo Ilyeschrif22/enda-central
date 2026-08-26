@@ -7,6 +7,7 @@ import "../../components/data-table-filters/data-table-filters.css";
 import "./page-layout.css";
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 const PAGE_SIZE = 10;
 
 const AgencesPage = () => {
@@ -21,7 +22,7 @@ const AgencesPage = () => {
     const loadAgences = () => {
         setLoading(true);
         setLoadError(null);
-        fetch(`${API_BASE}/agences`)
+        apiFetch(`${API_BASE}/agences`)
             .then((res) => {
                 if (!res.ok) throw new Error(`Echec du chargement (${res.status})`);
                 return res.json();

@@ -1,7 +1,8 @@
 import { API_BASE } from "../config";
+import { apiFetch } from "./apiClient";
 
 export async function createDemande(payload) {
-  const response = await fetch(`${API_BASE}/demandes`, {
+  const response = await apiFetch(`${API_BASE}/demandes`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -17,7 +18,7 @@ export async function createDemande(payload) {
 }
 
 export async function getDemandesByRegion(region) {
-  const response = await fetch(
+  const response = await apiFetch(
     `${API_BASE}/demandes/region/${encodeURIComponent(region)}`
   );
 
@@ -29,7 +30,7 @@ export async function getDemandesByRegion(region) {
 }
 
 export async function deleteDemande(id) {
-    const response = await fetch(
+    const response = await apiFetch(
         `${API_BASE}/demandes/${id}`,
         {
             method: "DELETE",
@@ -44,7 +45,7 @@ export async function deleteDemande(id) {
 }
 
 export async function reassignDemande(id, agence, auditQuery) {
-  const response = await fetch(
+  const response = await apiFetch(
     `${API_BASE}/demandes/${id}?${auditQuery}`,
     {
       method: "PATCH",
@@ -63,7 +64,7 @@ export async function reassignDemande(id, agence, auditQuery) {
 }
 
 export async function updateStatut(id, statut, auditQuery) {
-  const response = await fetch(
+  const response = await apiFetch(
     `${API_BASE}/demandes/${id}/statut?${auditQuery}`,
     {
       method: "PATCH",
@@ -82,7 +83,7 @@ export async function updateStatut(id, statut, auditQuery) {
 }
 
 export async function updateContacte(id, contacte, auditQuery) {
-  const response = await fetch(
+  const response = await apiFetch(
     `${API_BASE}/demandes/${id}/contacte?${auditQuery}`,
     {
       method: "PATCH",
@@ -103,7 +104,7 @@ export async function updateContacte(id, contacte, auditQuery) {
 }
 
 export async function updateJoignable(id, joignable, auditQuery) {
-  const response = await fetch(
+  const response = await apiFetch(
     `${API_BASE}/demandes/${id}/joignable?${auditQuery}`,
     {
       method: "PATCH",
@@ -124,7 +125,7 @@ export async function updateJoignable(id, joignable, auditQuery) {
 }
 
 export async function updateInteresse(id, interesse, auditQuery) {
-  const response = await fetch(
+  const response = await apiFetch(
     `${API_BASE}/demandes/${id}/interesse?${auditQuery}`,
     {
       method: "PATCH",

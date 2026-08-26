@@ -6,6 +6,7 @@ import "./users-page.css";
 import "./page-layout.css";
 
 import { API_BASE } from "../../config";
+import { apiFetch } from "../../api/apiClient";
 
 const getInitials = (u) => {
     const first = u.firstName?.[0] || u.username?.[0] || "";
@@ -29,7 +30,7 @@ const UsersPage = () => {
 
     const loadUsers = () => {
         setLoading(true);
-        fetch(`${API_BASE}/admin/users`)
+        apiFetch(`${API_BASE}/admin/users`)
             .then((res) => res.json())
             .then(setUsers)
             .catch((err) => {
@@ -69,7 +70,7 @@ const UsersPage = () => {
         setOpenMenuId(null);
         if (!window.confirm(`Supprimer l'utilisateur ${user.username} ?`)) return;
         try {
-            const res = await fetch(`${API_BASE}/admin/users/${user.id}`, { method: "DELETE" });
+            const res = await apiFetch(`${API_BASE}/admin/users/${user.id}`, { method: "DELETE" });
             if (!res.ok) throw new Error();
             setUsers((prev) => prev.filter((u) => u.id !== user.id));
         } catch (err) {
@@ -79,7 +80,7 @@ const UsersPage = () => {
 
     const handleToggleEnabled = async (user) => {
         try {
-            const res = await fetch(`${API_BASE}/admin/users/${user.id}`, {
+            const res = await apiFetch(`${API_BASE}/admin/users/${user.id}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ enabled: !user.enabled }),
