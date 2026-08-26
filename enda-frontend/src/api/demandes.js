@@ -144,3 +144,9 @@ export async function updateInteresse(id, interesse, auditQuery) {
 
   return response.json();
 }
+
+export async function getDemandesByProduit(produit) {
+    const res = await apiFetch(`${API_BASE}/demandes/produit/${encodeURIComponent(produit)}`);
+    if (!res.ok) throw new Error(`Impossible de charger les demandes pour ce produit (${res.status})`);
+    return res.json();
+}

@@ -38,35 +38,28 @@ const DashboardPage = () => {
     setCurrentPage(1);
   }, [requestIdSignature, produitFilter]);
 
+  // requests from context is now already scoped by produit at the API level
+  // (see Layout.jsx), so this only applies the role-based scoping.
   const statsRequests = useMemo(() => {
     const roles = user?.realm_access?.roles || [];
     const isCommercialAgent = roles.includes("Call center");
     const isAdmin = roles.includes("Admin");
     const isDirecteurRegional = roles.includes("Directeur Régional");
 
-    let scoped;
+    if (isCommercialAgent || isAdmin) return requests;
 
-    if (isCommercialAgent || isAdmin) {
-      scoped = requests;
-    } else if (isDirecteurRegional) {
+    if (isDirecteurRegional) {
       const userRegion = user?.region?.[0] || user?.attributes?.region?.[0];
-      scoped = userRegion
+      return userRegion
         ? requests.filter((request) => request.utilisateur?.region === userRegion)
         : [];
-    } else {
-      const userAgence = user?.agence?.[0];
-      scoped = userAgence
-        ? requests.filter((request) => request.agence === userAgence)
-        : [];
     }
 
-    if (produitFilter) {
-      scoped = scoped.filter((request) => request.produit === produitFilter);
-    }
-
-    return scoped;
-  }, [requests, user, produitFilter]);
-
+    const userAgence = user?.agence?.[0];
+    return userAgence
+      ? requests.filter((request) => request.agence === userAgence)
+      : [];
+  }, [requests, user]);
 
   const filteredRequests = useMemo(
     () => applyFilters(statsRequests, filters),

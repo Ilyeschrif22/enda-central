@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useSearchParams } from "react-router-dom";
 import Sidebar from "../components/sidebar/sidebar";
 import Navbar from "../components/navbar/navbar";
 import AddDemandeModal from "../components/add-demande/add-demande-modal";
@@ -25,19 +25,34 @@ const Layout = () => {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
+  const [searchParams] = useSearchParams();
+  const produitFilter = searchParams.get("produit");
+
   const fetchRequests = useCallback(() => {
-    return apiFetch(`${API_BASE}/demandes`)
+    const endpoint = produitFilter
+      ? `${API_BASE}/demandes/produit/${encodeURIComponent(produitFilter)}`
+      : `${API_BASE}/demandes`;
+
+    return apiFetch(endpoint)
       .then((res) => res.json())
-      .then((data) => {setRequests(data.map(mapDemandeToRequest)); 
-      })
+      .then((data) => setRequests(data.map(mapDemandeToRequest)))
       .catch((err) => console.error(err));
-  }, []);
-  
+  }, [produitFilter]);
 
   useEffect(() => {
-    fetchRequests().finally(() => setLoading(false));
+    if (!hasLoadedOnce) {
+      fetchRequests().finally(() => {
+        setLoading(false);
+        setHasLoadedOnce(true);
+      });
+    } else {
+      setRefreshing(true);
+      fetchRequests().finally(() => setRefreshing(false));
+    }
   }, [fetchRequests]);
 
   const handleRequestUpdated = (updatedRequest) => {

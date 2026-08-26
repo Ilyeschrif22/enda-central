@@ -32,8 +32,7 @@ export async function apiFetch(url, options = {}) {
 
   if (response.status === 401 && token) {
     try {
-      // keycloak-js updateToken() resolves to a boolean (did a refresh happen)
-      // — the actual token is re-exposed on keycloak.token afterward.
+
       await keycloak.updateToken(0);
       const freshToken = keycloak.token || token;
       if (freshToken) {
