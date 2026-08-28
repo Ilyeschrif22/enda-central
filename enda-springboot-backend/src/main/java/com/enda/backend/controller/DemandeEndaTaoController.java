@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/demandes-enda-tao")
@@ -20,6 +21,11 @@ public class DemandeEndaTaoController {
     @GetMapping
     public List<DemandeEndaTao> findAll() {
         return demandeEndaTaoService.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public DemandeEndaTao findById(@PathVariable UUID id) {
+        return demandeEndaTaoService.findById(id);
     }
 
     @PostMapping

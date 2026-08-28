@@ -77,34 +77,18 @@ const NAV_SECTIONS = [
                 ),
             },
             {
-                key: "formulaire-enda",
-                label: "Formulaire Enda",
-                produit: "Enda",
+                key: "formulaire",
+                label: "Formulaire",
                 icon: (
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 7h10" /><path d="M7 11h10" /><path d="M7 15h5" /><path d="M17 15h.01" />
                     </svg>
                 ),
-            },
-            {
-                key: "formulaire-taalim",
-                label: "Formulaire Taalim",
-                produit: "Taalim",
-                icon: (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 7h10" /><path d="M7 11h10" /><path d="M7 15h5" /><path d="M17 15h.01" />
-                    </svg>
-                ),
-            },
-              {
-                key: "formulaire-enda-tao",
-                label: "Formulaire EndaTao",
-                produit: "EndaTao",
-                icon: (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 7h10" /><path d="M7 11h10" /><path d="M7 15h5" /><path d="M17 15h.01" />
-                    </svg>
-                ),
+                children: [
+                    { key: "formulaire-enda", label: "Formulaire Enda", produit: "Enda" },
+                    { key: "formulaire-taalim", label: "Formulaire Taalim", produit: "Taalim" },
+                    { key: "formulaire-enda-tao", label: "Formulaire EndaTao", produit: "EndaTao" },
+                ],
             },
         ],
     },
@@ -134,9 +118,27 @@ const NAV_SECTIONS = [
     },
 ];
 
+const ChevronIcon = ({ open }) => (
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={`sidebar-chevron${open ? " open" : ""}`}
+    >
+        <path d="m9 18 6-6-6-6" />
+    </svg>
+);
+
 const Sidebar = () => {
     const { user, logout } = useAuth();
     const [unreadCount, setUnreadCount] = useState(0);
+    const [openKey, setOpenKey] = useState(null);
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -155,12 +157,23 @@ const Sidebar = () => {
             .catch((err) => console.error("Impossible de charger le nombre de notifications", err));
     }, [username]);
 
+    // Auto-expand a parent menu when one of its children is the active produit.
+    useEffect(() => {
+        NAV_SECTIONS.forEach((section) => {
+            section.items.forEach((item) => {
+                if (item.children?.some((child) => child.produit === currentProduit)) {
+                    setOpenKey(item.key);
+                }
+            });
+        });
+    }, [currentProduit]);
+
     const handleProduitClick = (produit) => {
-        if (produit === "EndaTao") {
-            navigate("/demandes?produit=EndaTao");
-            return;
-        }
         navigate(`/?produit=${encodeURIComponent(produit)}`);
+    };
+
+    const toggleSection = (key) => {
+        setOpenKey((prev) => (prev === key ? null : key));
     };
 
     return (
@@ -179,46 +192,82 @@ const Sidebar = () => {
                         <ul className="sidebar-list" id={`sidebar-sec-${i}`}>
                             {section.items
                                 .filter((item) => !["agences", "users"].includes(item.key) || isAdmin)
-                                .map((item) => (
-                                    <li key={item.key}>
-                                        {item.key === "logout" ? (
-                                            <button
-                                                type="button"
-                                                id={item.key}
-                                                className="sidebar-logout-btn"
-                                                onClick={logout}
-                                            >
-                                                {item.icon}
-                                                {item.label}
-                                            </button>
-                                        ) : item.produit ? (
-                                            <button
-                                                type="button"
-                                                id={item.key}
-                                                className={currentProduit === item.produit ? "active" : ""}
-                                                onClick={() => handleProduitClick(item.produit)}
-                                            >
-                                                {item.icon}
-                                                {item.label}
-                                            </button>
-                                        ) : (
-                                            <NavLink
-                                                id={item.key}
-                                                to={item.path}
-                                                className={({ isActive }) =>
-                                                    isActive && !(item.key === "dashboard" && currentProduit) ? "active" : ""
-                                                }
-                                                end={item.path === "/"}
-                                            >
-                                                {item.icon}
-                                                {item.label}
-                                                {item.key === "notifications" && unreadCount > 0 && (
-                                                    <span className="sidebar-badge">{unreadCount}</span>
-                                                )}
-                                            </NavLink>
-                                        )}
-                                    </li>
-                                ))}
+                                .map((item) => {
+                                    const isOpen = openKey === item.key;
+                                    const isChildActive = item.children?.some(
+                                        (child) => child.produit === currentProduit
+                                    );
+
+                                    return (
+                                        <li key={item.key} className={item.children ? "sidebar-has-children" : ""}>
+                                            {item.key === "logout" ? (
+                                                <button
+                                                    type="button"
+                                                    id={item.key}
+                                                    className="sidebar-logout-btn"
+                                                    onClick={logout}
+                                                >
+                                                    {item.icon}
+                                                    {item.label}
+                                                </button>
+                                            ) : item.children ? (
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        id={item.key}
+                                                        className={`sidebar-submenu-toggle${isChildActive ? " active" : ""}`}
+                                                        aria-expanded={isOpen}
+                                                        onClick={() => toggleSection(item.key)}
+                                                    >
+                                                        {item.icon}
+                                                        {item.label}
+                                                        <ChevronIcon open={isOpen} />
+                                                    </button>
+                                                    {isOpen && (
+                                                        <ul className="sidebar-sublist">
+                                                            {item.children.map((child) => (
+                                                                <li key={child.key}>
+                                                                    <button
+                                                                        type="button"
+                                                                        id={child.key}
+                                                                        onClick={() => handleProduitClick(child.produit)}
+                                                                    >
+                                                                        {child.label}
+                                                                    </button>
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    )}
+                                                </>
+                                            ) : item.produit ? (
+                                                <button
+                                                    type="button"
+                                                    id={item.key}
+                                                    className={currentProduit === item.produit ? "active" : ""}
+                                                    onClick={() => handleProduitClick(item.produit)}
+                                                >
+                                                    {item.icon}
+                                                    {item.label}
+                                                </button>
+                                            ) : (
+                                                <NavLink
+                                                    id={item.key}
+                                                    to={item.path}
+                                                    className={({ isActive }) =>
+                                                        isActive && !(item.key === "dashboard" && currentProduit) ? "active" : ""
+                                                    }
+                                                    end={item.path === "/"}
+                                                >
+                                                    {item.icon}
+                                                    {item.label}
+                                                    {item.key === "notifications" && unreadCount > 0 && (
+                                                        <span className="sidebar-badge">{unreadCount}</span>
+                                                    )}
+                                                </NavLink>
+                                            )}
+                                        </li>
+                                    );
+                                })}
                         </ul>
                     </div>
                 ))}

@@ -46,6 +46,11 @@ public class DemandeEndaTao {
     @Column(length = 20)
     private String dateEmissionPiece;
 
+    // Client identity number (CIN). Kept separate from cinPersonneContact,
+    // which belongs to the optional contact person later in the form.
+    @Column(length = 20)
+    private String cin;
+
     @NotBlank
     @Column(length = 100)
     private String nomDeFamille;
@@ -323,7 +328,6 @@ public class DemandeEndaTao {
     @Column(length = 20)
     private String telephonePersonneContact;
 
-    // Description libre -> TEXT
     @NotBlank
     @Lob
     @Column(columnDefinition = "TEXT")

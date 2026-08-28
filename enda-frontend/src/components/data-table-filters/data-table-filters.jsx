@@ -148,11 +148,12 @@ export const initialFilters = {
 export const applyFilters = (data, filters) => {
     return data.filter((lead) => {
         if (filters.cin && !(lead.cin ?? "").toLowerCase().includes(filters.cin.toLowerCase())) return false;
+        if (filters.telephone && !(lead.utilisateur?.telephone ?? "").includes(filters.telephone)) return false;
         if (filters.canal && lead.canal !== filters.canal) return false; 
         if (filters.statutProjet && lead.statutProjet !== filters.statutProjet) return false;
         if (filters.activite && lead.activite !== filters.activite) return false;
 
-        if (filters.region && lead.utilisateur?.region !== filters.region) return false;
+        if (filters.region && lead.utilisateur?.region?.trim().toLocaleLowerCase() !== filters.region.trim().toLocaleLowerCase()) return false;
 
         if (filters.agence === "SANS_AGENCE") {
             if (lead.agence) return false;
@@ -184,7 +185,7 @@ export const applyFilters = (data, filters) => {
     });
 };
 
-const DataTableFilters = ({ filters, onFilterChange }) => {
+const DataTableFilters = ({ filters, onFilterChange, regions = [] }) => {
     const { user } = useAuth();
     const keycloakId = user?.sub;
 
@@ -225,6 +226,7 @@ const DataTableFilters = ({ filters, onFilterChange }) => {
     };
 
     const activeCount = Object.values(filters).filter(Boolean).length;
+    const regionOptions = [...new Set([...REGIONS, ...regions].filter(Boolean))];
 
     const openSaveForm = () => {
         setSaveName("");
@@ -382,7 +384,7 @@ const DataTableFilters = ({ filters, onFilterChange }) => {
                         onChange={(e) => update("region", e.target.value)}
                     >
                         <option value="">Toutes</option>
-                        {REGIONS.map((region) => (
+                        {regionOptions.map((region) => (
                             <option key={region} value={region}>
                                 {region}
                             </option>

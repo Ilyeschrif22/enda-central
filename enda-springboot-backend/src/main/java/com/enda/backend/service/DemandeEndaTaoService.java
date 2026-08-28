@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -20,5 +21,10 @@ public class DemandeEndaTaoService {
 
     public List<DemandeEndaTao> findAll() {
         return demandeEndaTaoRepository.findAll();
+    }
+
+    public DemandeEndaTao findById(UUID id) {
+        return demandeEndaTaoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Demande EndaTao introuvable avec l'id : " + id));
     }
 }

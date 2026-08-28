@@ -16,7 +16,7 @@ import { useAuth } from "../../context/AuthContext";
 const PAGE_SIZE = 50;
 
 const DashboardPage = () => {
-  const { requests, onRequestUpdated, onRequestDeleted } = useOutletContext();
+  const { requests, onRequestUpdated, onRequestDeleted, refreshing } = useOutletContext();
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -64,6 +64,13 @@ const DashboardPage = () => {
   const filteredRequests = useMemo(
     () => applyFilters(statsRequests, filters),
     [statsRequests, filters]
+  );
+
+  // EndaTao returns a gouvernorat while the other forms return an Enda zone.
+  // Include locations from the active data source in the Zone filter.
+  const regionOptions = useMemo(
+    () => [...new Set(statsRequests.map((request) => request.utilisateur?.region).filter(Boolean))],
+    [statsRequests]
   );
 
   const sortedRequests = useMemo(() => {
@@ -193,6 +200,7 @@ const DashboardPage = () => {
       <DataTableFilters
         filters={filters}
         onFilterChange={handleFilterChange}
+        regions={regionOptions}
       />
 
       <DataTable
@@ -200,6 +208,7 @@ const DashboardPage = () => {
         onRequestUpdated={onRequestUpdated}
         onRequestDeleted={onRequestDeleted}
         onViewStateChange={setIsViewingDetails}
+        loading={refreshing}
       />
 
       {!isViewingDetails && (

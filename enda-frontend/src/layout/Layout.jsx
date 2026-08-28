@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Outlet, useSearchParams } from "react-router-dom";
 import Sidebar from "../components/sidebar/sidebar";
 import Navbar from "../components/navbar/navbar";
@@ -28,9 +28,10 @@ const mapEndaTaoToRequest = (demande) => ({
     nom: demande.nomDeFamille || "",
     prenom: demande.prenom || "",
     telephone: demande.numeroTelephone || "",
-    cin: "",
+    cin: demande.cin || "",
     region: demande.gouvernorat || "",
   },
+  cin: demande.cin || "",
   montant: demande.montantCreditDemandeDT || "",
   agence: demande.agenceLaPlusProche || "",
   canal: "EndaTao",
@@ -51,7 +52,14 @@ const Layout = () => {
   const [searchParams] = useSearchParams();
   const produitFilter = searchParams.get("produit");
 
+  const requestSeqRef = useRef(0);
+  const lastFilterRef = useRef(produitFilter);
+
   const fetchRequests = useCallback(() => {
+    // Monotonic id so a stale (out-of-order) response can't overwrite a newer one.
+    const seq = ++requestSeqRef.current;
+
+    // Track which filter the fetch was issued for.
     const isEndaTao = produitFilter === "EndaTao";
     const endpoint = isEndaTao
       ? `${API_BASE}/demandes-enda-tao`
@@ -59,24 +67,39 @@ const Layout = () => {
       ? `${API_BASE}/demandes/produit/${encodeURIComponent(produitFilter)}`
       : `${API_BASE}/demandes`;
 
+    // When switching product, drop the previous product's rows immediately so
+    // the table never shows stale data while the new request is in flight.
+    if (lastFilterRef.current !== produitFilter) {
+      setRequests([]);
+      lastFilterRef.current = produitFilter;
+    }
+
+    setRefreshing(true);
     return apiFetch(endpoint)
       .then((res) => {
         if (!res.ok) throw new Error(`Echec du chargement (${res.status})`);
         return res.json();
       })
-      .then((data) => setRequests(data.map(isEndaTao ? mapEndaTaoToRequest : mapDemandeToRequest)))
-      .catch((err) => console.error(err));
+      .then((data) => {
+        if (seq === requestSeqRef.current) {
+          setRequests(data.map(isEndaTao ? mapEndaTaoToRequest : mapDemandeToRequest));
+        }
+      })
+      .catch((err) => console.error(err))
+      .finally(() => {
+        if (seq === requestSeqRef.current) setRefreshing(false);
+      });
   }, [produitFilter]);
 
   useEffect(() => {
     if (!hasLoadedOnce) {
+      setLoading(true);
       fetchRequests().finally(() => {
         setLoading(false);
         setHasLoadedOnce(true);
       });
     } else {
-      setRefreshing(true);
-      fetchRequests().finally(() => setRefreshing(false));
+      fetchRequests();
     }
   }, [fetchRequests]);
 
@@ -106,8 +129,7 @@ const Layout = () => {
     const flattened = mapDemandeToRequest(newDemande);
     setRequests((prev) => [flattened, ...prev.filter((r) => r.id !== flattened.id)]);
     setIsAddModalOpen(false);
-    setRefreshing(true);
-    fetchRequests().finally(() => setRefreshing(false));
+    fetchRequests();
   };
 
   if (loading) {
@@ -135,8 +157,7 @@ const Layout = () => {
                 onRequestDeleted: handleRequestDeleted,
                 onAddDemande: () => setIsAddModalOpen(true),
                 onRefreshRequests: () => {
-                  setRefreshing(true);
-                  fetchRequests().finally(() => setRefreshing(false));
+                  fetchRequests();
                 },
               }}
             />

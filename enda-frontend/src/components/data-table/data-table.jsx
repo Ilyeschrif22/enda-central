@@ -4,6 +4,7 @@ import EditDemandeModal from "../edit-demande-modal/edit-demande-modal";
 import LeadProfileView from "../profile-details/lead-profile";
 import ReassignModal from "./reassign-modal";
 import DeleteConfirmationModal from "./delete-confirmation-modal";
+import PageLoader from "../loader/PageLoader";
 import { useAuth } from "../../context/AuthContext";
 import {
     getDemandesByRegion,
@@ -160,7 +161,7 @@ const buildAuditQuery = (user) => {
     return params.toString();
 };
 
-const DataTable = ({ data = [], onLeadUpdated, onLeadDeleted, onRequestUpdated, onRequestDeleted, onViewStateChange, readOnly = false }) => {
+const DataTable = ({ data = [], onLeadUpdated, onLeadDeleted, onRequestUpdated, onRequestDeleted, onViewStateChange, readOnly = false, loading = false }) => {
 
     const { user } = useAuth();
 
@@ -526,6 +527,12 @@ const DataTable = ({ data = [], onLeadUpdated, onLeadDeleted, onRequestUpdated, 
         }
     };
 
+    // Keep the table from briefly showing stale rows or an empty-state message
+    // while a form/filter refresh is in progress.
+    if (loading || regionLoading) {
+        return <PageLoader message="Chargement des demandes..." />;
+    }
+
     return (
         <>
             {viewingLead ? (
@@ -631,9 +638,7 @@ const DataTable = ({ data = [], onLeadUpdated, onLeadDeleted, onRequestUpdated, 
                         </ul>
                     </div>
 
-                    {regionLoading ? (
-                        <div className="data-table-empty">Chargement...</div>
-                    ) : visibleData.length === 0 ? (
+                    {visibleData.length === 0 ? (
                         <div className="data-table-empty">
                             {searchQuery ? "Aucun résultat pour cette recherche" : "Aucun résultat pour ces filtres"}
                         </div>

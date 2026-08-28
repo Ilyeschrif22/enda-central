@@ -222,6 +222,7 @@ function FormPage() {
 
     return {
       canal: "WEB",
+      produit: "Enda",
       source,
       externalId: id,
       typeDemande: "",

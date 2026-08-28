@@ -146,3 +146,53 @@
     box-sizing: border-box;
     transition: background-color 0.3s ease, transform 0.3s ease;
 }
+
+/* ===== Collapsible "Formulaire" submenu ===== */
+
+.sidebar-submenu-toggle {
+    justify-content: flex-start;
+    position: relative;
+}
+
+.sidebar-submenu-toggle .sidebar-chevron {
+    margin-left: auto;
+    flex-shrink: 0;
+    transition: transform 200ms ease-out;
+}
+
+.sidebar-submenu-toggle .sidebar-chevron.open {
+    transform: rotate(90deg);
+}
+
+.sidebar-has-children:has(button.sidebar-submenu-toggle.active) {
+    transform: translateX(8px);
+}
+
+.sidebar-sublist {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    animation: sidebar-submenu-open 160ms ease-out;
+    overflow: hidden;
+}
+
+.sidebar-sublist li button {
+    padding: 6px 16px 6px 44px;
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+@keyframes sidebar-submenu-open {
+    from {
+        opacity: 0;
+        max-height: 0;
+    }
+    to {
+        opacity: 1;
+        max-height: 200px;
+    }
+}

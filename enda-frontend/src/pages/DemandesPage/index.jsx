@@ -10,7 +10,7 @@ import "./page-layout.css";
 const PAGE_SIZE = 50;
 
 const DemandesPage = () => {
-  const { requests, onRequestUpdated, onRequestDeleted, onAddDemande, readOnly } = useOutletContext();
+  const { requests, onRequestUpdated, onRequestDeleted, onAddDemande, readOnly, refreshing } = useOutletContext();
   const { user } = useAuth();
 
   const [filters, setFilters] = useState(initialFilters);
@@ -37,6 +37,11 @@ const DemandesPage = () => {
   const filteredRequests = useMemo(
     () => applyFilters(scopedRequests, filters),
     [scopedRequests, filters]
+  );
+
+  const regionOptions = useMemo(
+    () => [...new Set(scopedRequests.map((request) => request.utilisateur?.region).filter(Boolean))],
+    [scopedRequests]
   );
 
   const sortedRequests = useMemo(() => {
@@ -67,7 +72,11 @@ const DemandesPage = () => {
         )}
       </div>
 
-      <DataTableFilters filters={filters} onFilterChange={handleFilterChange} />
+      <DataTableFilters
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        regions={regionOptions}
+      />
 
       <DataTable
         data={paginatedRequests}
@@ -75,6 +84,7 @@ const DemandesPage = () => {
         onRequestDeleted={onRequestDeleted}
         onViewStateChange={setIsDetailView}
         readOnly={readOnly}
+        loading={refreshing}
       />
 
       {!isDetailView && (

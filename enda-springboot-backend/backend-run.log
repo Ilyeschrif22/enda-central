@@ -1,0 +1,394 @@
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for com.enda.backend:enda:jar:0.0.1-SNAPSHOT
+[WARNING] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.springdoc:springdoc-openapi-starter-webmvc-ui:jar -> duplicate declaration of version 2.8.16 @ line 105, column 15
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] 
+[INFO] -----------------------< com.enda.backend:enda >------------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.5.16:run (default-cli) > test-compile @ enda >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ enda ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ enda ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 72 source files with javac [debug parameters release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ enda ---
+[INFO] skip non existing resourceDirectory c:\Users\ilyes\Desktop\enda-tam\enda-springboot-backend\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ enda ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] <<< spring-boot:3.5.16:run (default-cli) < test-compile @ enda <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.5.16:run (default-cli) @ enda ---
+[INFO] Attaching agents: []
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-08-27T11:00:05.390+02:00  INFO 17284 --- [           main] com.enda.backend.EndaApplication         : Starting EndaApplication using Java 17.0.12 with PID 17284 (C:\Users\ilyes\Desktop\enda-tam\enda-springboot-backend\target\classes started by ilyes in c:\Users\ilyes\Desktop\enda-tam\enda-springboot-backend)
+2026-08-27T11:00:05.397+02:00  INFO 17284 --- [           main] com.enda.backend.EndaApplication         : No active profile set, falling back to 1 default profile: "default"
+2026-08-27T11:00:09.440+02:00  INFO 17284 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-08-27T11:00:09.537+02:00  INFO 17284 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 85 ms. Found 14 JPA repository interfaces.
+2026-08-27T11:00:10.275+02:00  INFO 17284 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8089 (http)
+2026-08-27T11:00:10.292+02:00  INFO 17284 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-08-27T11:00:10.292+02:00  INFO 17284 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-08-27T11:00:10.370+02:00  INFO 17284 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-08-27T11:00:10.371+02:00  INFO 17284 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 4893 ms
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+2026-08-27T11:00:10.578+02:00  INFO 17284 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-08-27T11:00:10.653+02:00  INFO 17284 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.53.Final
+2026-08-27T11:00:10.692+02:00  INFO 17284 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-08-27T11:00:11.214+02:00  INFO 17284 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-08-27T11:00:11.316+02:00  INFO 17284 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-08-27T11:00:11.606+02:00  INFO 17284 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@4f7ba0af
+2026-08-27T11:00:11.609+02:00  INFO 17284 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-08-27T11:00:11.664+02:00  WARN 17284 --- [           main] org.hibernate.dialect.Dialect            : HHH000511: The 5.5.5 version for [org.hibernate.dialect.MySQLDialect] is no longer supported, hence certain features may not work properly. The minimum supported version is 8.0.0. Check the community dialects project for available legacy versions.
+2026-08-27T11:00:11.669+02:00  WARN 17284 --- [           main] org.hibernate.orm.deprecation            : HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-08-27T11:00:11.694+02:00  INFO 17284 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 5.5.5
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-08-27T11:00:14.493+02:00  INFO 17284 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-08-27T11:00:15.133+02:00  INFO 17284 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-08-27T11:00:16.647+02:00  WARN 17284 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+>>> SecurityConfig loaded - build 11:00:18.679279800
+2026-08-27T11:00:19.165+02:00  INFO 17284 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8089 (http) with context path '/'
+2026-08-27T11:00:19.176+02:00  INFO 17284 --- [           main] com.enda.backend.EndaApplication         : Started EndaApplication in 15.024 seconds (process running for 15.884)
+2026-08-27T11:00:19.179+02:00  WARN 17284 --- [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-08-27T11:00:19.179+02:00  WARN 17284 --- [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+Hibernate: 
+    select
+        au1_0.id,
+        au1_0.agence,
+        au1_0.email,
+        au1_0.first_name,
+        au1_0.keycloak_id,
+        au1_0.last_name,
+        au1_0.last_synced_at,
+        au1_0.region,
+        au1_0.roles,
+        au1_0.username 
+    from
+        app_user au1_0 
+    where
+        au1_0.keycloak_id=?
+Hibernate: 
+    update
+        app_user 
+    set
+        agence=?,
+        email=?,
+        first_name=?,
+        keycloak_id=?,
+        last_name=?,
+        last_synced_at=?,
+        region=?,
+        roles=?,
+        username=? 
+    where
+        id=?
+Hibernate: 
+    select
+        au1_0.id,
+        au1_0.agence,
+        au1_0.email,
+        au1_0.first_name,
+        au1_0.keycloak_id,
+        au1_0.last_name,
+        au1_0.last_synced_at,
+        au1_0.region,
+        au1_0.roles,
+        au1_0.username 
+    from
+        app_user au1_0 
+    where
+        au1_0.keycloak_id=?
+Hibernate: 
+    update
+        app_user 
+    set
+        agence=?,
+        email=?,
+        first_name=?,
+        keycloak_id=?,
+        last_name=?,
+        last_synced_at=?,
+        region=?,
+        roles=?,
+        username=? 
+    where
+        id=?
+Hibernate: 
+    select
+        au1_0.id,
+        au1_0.agence,
+        au1_0.email,
+        au1_0.first_name,
+        au1_0.keycloak_id,
+        au1_0.last_name,
+        au1_0.last_synced_at,
+        au1_0.region,
+        au1_0.roles,
+        au1_0.username 
+    from
+        app_user au1_0 
+    where
+        au1_0.keycloak_id=?
+Hibernate: 
+    update
+        app_user 
+    set
+        agence=?,
+        email=?,
+        first_name=?,
+        keycloak_id=?,
+        last_name=?,
+        last_synced_at=?,
+        region=?,
+        roles=?,
+        username=? 
+    where
+        id=?
+Hibernate: 
+    select
+        au1_0.id,
+        au1_0.agence,
+        au1_0.email,
+        au1_0.first_name,
+        au1_0.keycloak_id,
+        au1_0.last_name,
+        au1_0.last_synced_at,
+        au1_0.region,
+        au1_0.roles,
+        au1_0.username 
+    from
+        app_user au1_0 
+    where
+        au1_0.keycloak_id=?
+Hibernate: 
+    update
+        app_user 
+    set
+        agence=?,
+        email=?,
+        first_name=?,
+        keycloak_id=?,
+        last_name=?,
+        last_synced_at=?,
+        region=?,
+        roles=?,
+        username=? 
+    where
+        id=?
+Hibernate: 
+    select
+        au1_0.id,
+        au1_0.agence,
+        au1_0.email,
+        au1_0.first_name,
+        au1_0.keycloak_id,
+        au1_0.last_name,
+        au1_0.last_synced_at,
+        au1_0.region,
+        au1_0.roles,
+        au1_0.username 
+    from
+        app_user au1_0 
+    where
+        au1_0.keycloak_id=?
+Hibernate: 
+    update
+        app_user 
+    set
+        agence=?,
+        email=?,
+        first_name=?,
+        keycloak_id=?,
+        last_name=?,
+        last_synced_at=?,
+        region=?,
+        roles=?,
+        username=? 
+    where
+        id=?
+Hibernate: 
+    select
+        au1_0.id,
+        au1_0.agence,
+        au1_0.email,
+        au1_0.first_name,
+        au1_0.keycloak_id,
+        au1_0.last_name,
+        au1_0.last_synced_at,
+        au1_0.region,
+        au1_0.roles,
+        au1_0.username 
+    from
+        app_user au1_0 
+    where
+        au1_0.keycloak_id=?
+Hibernate: 
+    update
+        app_user 
+    set
+        agence=?,
+        email=?,
+        first_name=?,
+        keycloak_id=?,
+        last_name=?,
+        last_synced_at=?,
+        region=?,
+        roles=?,
+        username=? 
+    where
+        id=?
+2026-08-27T11:00:53.273+02:00  INFO 17284 --- [nio-8089-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-08-27T11:00:53.274+02:00  INFO 17284 --- [nio-8089-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-08-27T11:00:53.276+02:00  INFO 17284 --- [nio-8089-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+Hibernate: 
+    select
+        det1_0.id,
+        det1_0.accepte_prelevement_automatique,
+        det1_0.accepte_visite_charge_client,
+        det1_0.actif_activite,
+        det1_0.actif_adresse,
+        det1_0.actif_carte,
+        det1_0.actif_email,
+        det1_0.actif_reseau_social,
+        det1_0.actif_telephone,
+        det1_0.activite,
+        det1_0.adresse,
+        det1_0.adresse_employeur,
+        det1_0.age_en_annees,
+        det1_0.agence_la_plus_proche,
+        det1_0.autres_depenses_imprevues,
+        det1_0.beneficiaires_effectifs,
+        det1_0.capacite_remboursement_declaree,
+        det1_0.carte_mobitamweel,
+        det1_0.categorie_produits,
+        det1_0.categorie_socio_professionnelle,
+        det1_0.cin,
+        det1_0.cin_personne_contact,
+        det1_0.civilite,
+        det1_0.code_postal,
+        det1_0.comment_connaitre_enda,
+        det1_0.compte_bancaire,
+        det1_0.compte_reseau_social,
+        det1_0.contribution_depenses_famille,
+        det1_0.date_creation_demande,
+        det1_0.date_creation_projet,
+        det1_0.date_de_naissance,
+        det1_0.date_deboursement_souhaitee,
+        det1_0.date_emission_piece,
+        det1_0.date_remboursement_souhaitee,
+        det1_0.delegation,
+        det1_0.depenses_exceptionnelles,
+        det1_0.depenses_menage,
+        det1_0.depenses_scolarite,
+        det1_0.detail_utilisation_pret,
+        det1_0.dettes_menage,
+        det1_0.duree_pret_souhaitee_mois,
+        det1_0.email,
+        det1_0.employe_depuis,
+        det1_0.etat_logement,
+        det1_0.existence_projet,
+        det1_0.fonction,
+        det1_0.frequence_paiement,
+        det1_0.genre,
+        det1_0.gouvernorat,
+        det1_0.lieu_de_naissance,
+        det1_0.mode_remboursement,
+        det1_0.montant_credit_demandedt,
+        det1_0.montant_revenu,
+        det1_0.nationalite,
+        det1_0.nature_adresse,
+        det1_0.niveau_education,
+        det1_0.nom_de_famille,
+        det1_0.nom_de_jeune_fille,
+        det1_0.nom_employeur,
+        det1_0.nom_menage,
+        det1_0.nom_personne_contact,
+        det1_0.nombre_clients_enda_menage,
+        det1_0.nombre_enfants,
+        det1_0.nombre_enfants_scolarises,
+        det1_0.nombre_pieces_logement,
+        det1_0.nombre_sources_revenu,
+        det1_0.numero_telephone,
+        det1_0.periode_grace_proposee_mois,
+        det1_0.periode_installation_logement,
+        det1_0.personne_politiquement_exposee,
+        det1_0.pieceajoindre_recto,
+        det1_0.pieceajoindre_verso,
+        det1_0.pourcentage_utilisation_finance_verte,
+        det1_0.prenom,
+        det1_0.prenom_du_pere,
+        det1_0.prenom_menage,
+        det1_0.prenom_personne_contact,
+        det1_0.produit,
+        det1_0.projet_impact_ecologique,
+        det1_0.projet_impact_social,
+        det1_0.projet_innovant,
+        det1_0.propriete_logement,
+        det1_0.recu_signe,
+        det1_0.repertorie_liste_sanctions,
+        det1_0.reseau_social,
+        det1_0.resident,
+        det1_0.salle_de_bain_disponible,
+        det1_0.secteur,
+        det1_0.secteur_activite,
+        det1_0.signature_electronique,
+        det1_0.situation_familiale,
+        det1_0.taille_menage,
+        det1_0.telephone_employeur,
+        det1_0.telephone_menage,
+        det1_0.telephone_personne_contact,
+        det1_0.total_contributions_menage,
+        det1_0.total_revenus_menage,
+        det1_0.type_couverture_sociale,
+        det1_0.type_demande,
+        det1_0.type_handicap,
+        det1_0.type_relation_menage,
+        det1_0.type_relation_personne_contact,
+        det1_0.type_telephone,
+        det1_0.utilisation_pret,
+        det1_0.ville,
+        det1_0.visite_menage_externe 
+    from
+        demande_enda_tao det1_0
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:32 min
+[INFO] Finished at: 2026-08-27T11:02:13+02:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.5.16:run (default-cli) on project enda: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
